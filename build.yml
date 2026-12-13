@@ -1,0 +1,50 @@
+name: Build DeepAmp
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel --target DeepAmp_VST3 DeepAmp_Standalone
+
+      # macOS: als tar.gz verpacken, damit die Ausfuehrungsrechte erhalten bleiben
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          tar -czf DeepAmp-VST3-macOS.tar.gz -C build/DeepAmp_artefacts/Release/VST3 DeepAmp.vst3
+          tar -czf DeepAmp-Standalone-macOS.tar.gz -C build/DeepAmp_artefacts/Release/Standalone DeepAmp.app
+
+      - name: Upload (macOS)
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepAmp-macOS
+          path: DeepAmp-*-macOS.tar.gz
+
+      - name: Upload VST3 (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepAmp-VST3-Windows
+          path: build/DeepAmp_artefacts/Release/VST3
+
+      - name: Upload Standalone (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeepAmp-Standalone-Windows
+          path: build/DeepAmp_artefacts/Release/Standalone
