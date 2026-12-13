@@ -34,20 +34,20 @@ juce_add_plugin(DeepAmp
     MICROPHONE_PERMISSION_ENABLED TRUE
     COPY_PLUGIN_AFTER_BUILD     FALSE)
 
-# Schriften einbetten
-juce_add_binary_data(DeepAmpAssets SOURCES Assets/Title.ttf Assets/Label.ttf)
+# Schriften einbetten (flache Ordnerstruktur: alle Dateien liegen im Hauptordner)
+juce_add_binary_data(DeepAmpAssets SOURCES Title.ttf Label.ttf)
 set_target_properties(DeepAmpAssets PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 
 target_sources(DeepAmp PRIVATE
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.cpp)
+    PluginProcessor.cpp
+    PluginEditor.cpp)
 
 target_compile_definitions(DeepAmp PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0)
 
-target_include_directories(DeepAmp PRIVATE Source)
+target_include_directories(DeepAmp PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_link_libraries(DeepAmp
     PRIVATE
